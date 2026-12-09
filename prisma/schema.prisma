@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Lists are stored as JSON strings for SQLite dev; move to arrays on Postgres.
+model Creator {
+  id          String   @id @default(cuid())
+  igUsername  String   @unique
+  status      String   @default("unclaimed") // unclaimed | claimed | verified
+  niches      String   @default("[]")
+  countryCode String?
+  language    String?
+  bio         String?
+  publicEmail String?
+  removedAt   DateTime?
+  snapshots   CreatorMetricsSnapshot[]
+  posts       CreatorPost[]
+  results     SearchResult[]
+}
+
+model CreatorMetricsSnapshot {
+  id             String   @id @default(cuid())
+  creatorId      String
+  creator        Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  source         String   @default("scraped") // scraped | graph_api
+  followers      Int
+  following      Int
+  posts          Int
+  engagementRate Float?
+  fetchedAt      DateTime @default(now())
+}
+
+model CreatorPost {
+  id        String   @id @default(cuid())
+  creatorId String
+  creator   Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  igPostId  String   @unique
+  caption   String
+  hashtags  String   @default("[]")
+  likes     Int
+  comments  Int
+  mediaType String
+  postedAt  DateTime
+}
+
+model SearchRun {
+  id        String   @id @default(cuid())
+  params    String
+  status    String   @default("done") // queued | running | done | failed
+  costCents Int      @default(0)
+  createdAt DateTime @default(now())
+  results   SearchResult[]
+}
+
+model SearchResult {
+  id          String    @id @default(cuid())
+  searchRunId String
+  searchRun   SearchRun @relation(fields: [searchRunId], references: [id], onDelete: Cascade)
+  creatorId   String
+  creator     Creator   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  fitScore    Float?
+  reasons     String    @default("[]")
+  priceLow    Int?
+  priceHigh   Int?
+}
