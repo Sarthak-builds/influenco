@@ -25,6 +25,14 @@ describe("discover on fixtures", () => {
     expect(names.every((n) => n.startsWith("fitness_"))).toBe(true);
   });
 
+  it("ranks best fit first with scores in range and an Estimated price", async () => {
+    const found = await discover(new FixtureProvider(), ["fitness", "yoga"], { keywords: ["yoga", "fitness"] });
+    const scores = found.map((c) => c.fit.score);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(scores.every((s) => s >= 0 && s <= 100)).toBe(true);
+    expect(found.every((c) => c.fit.price.label === "Estimated")).toBe(true);
+  });
+
   it("returns nothing for unknown tags", async () => {
     expect(await discover(new FixtureProvider(), ["nonexistent"])).toEqual([]);
   });
