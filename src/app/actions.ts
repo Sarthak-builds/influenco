@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { db } from "../lib/db";
 import { ensureAccountId } from "../lib/account";
 import { joinWaitlist, requestInvite, setNote, toggleShortlist } from "../lib/engagement";
-import { startRemoval, type VerificationMethod } from "../lib/removal";
+import { startRemoval, TooManyRequestsError, type VerificationMethod } from "../lib/removal";
+import { adminConfirmAndComplete, deliverEmailCode } from "../lib/removalOps";
+import { getSender } from "../lib/email";
 
 const safeBack = (v: FormDataEntryValue | null) => {
   const s = String(v ?? "/find");
@@ -44,7 +46,28 @@ export async function removalAction(form: FormData) {
   const username = String(form.get("username") ?? "").trim().replace(/^@/, "");
   const method: VerificationMethod = form.get("method") === "business_email" ? "business_email" : "bio_code";
   if (!/^[A-Za-z0-9._]{1,30}$/.test(username)) redirect("/remove?error=Enter+a+valid+Instagram+handle");
-  const code = await startRemoval(db, username, method);
+  let code: string;
+  try {
+    code = await startRemoval(db, username, method);
+  } catch (e) {
+    if (e instanceof TooManyRequestsError) redirect(`/remove?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  }
+  if (method === "bio_code") redirect(`/remove?code=${code}&handle=${encodeURIComponent(username)}`);
   // For business_email the code goes only to the profile's public email, never back to the requester.
-  redirect(method === "bio_code" ? `/remove?code=${code}&handle=${encodeURIComponent(username)}` : "/remove?sent=1");
+  const req = await db.removalRequest.findFirstOrThrow({ where: { code } });
+  await deliverEmailCode(db, getSender(), req.id).catch(() => false);
+  redirect("/remove?sent=1");
+}
+
+export async function adminEmailAction(form: FormData) {
+  await deliverEmailCode(db, getSender(), String(form.get("id")));
+  revalidatePath("/admin/removals");
+  redirect("/admin/removals");
+}
+
+export async function adminCompleteAction(form: FormData) {
+  await adminConfirmAndComplete(db, String(form.get("id")));
+  revalidatePath("/admin/removals");
+  redirect("/admin/removals");
 }

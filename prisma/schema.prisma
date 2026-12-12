@@ -84,7 +84,8 @@ model RemovalRequest {
   username           String
   verificationMethod String // bio_code | business_email
   code               String
-  status             String    @default("pending") // pending | verified | completed | rejected
+  status             String    @default("pending") // pending | verified | completed | rejected | expired
+  emailedAt          DateTime?
   createdAt          DateTime  @default(now())
   verifiedAt         DateTime?
 }

@@ -23,11 +23,22 @@ function newCode(): string {
  * For `business_email` the caller must send the code to the profile's public business
  * email only, and never show it to the requester; otherwise anyone could verify.
  */
+export const MAX_OPEN_REQUESTS_PER_HANDLE = 3;
+
+export class TooManyRequestsError extends Error {
+  constructor() {
+    super("There are already open removal requests for this handle. Please wait for them to be handled.");
+  }
+}
+
 export async function startRemoval(
   db: PrismaClient,
   username: string,
   method: VerificationMethod,
 ): Promise<string> {
+  const open = (await db.removalRequest.findMany({ where: { status: { in: ["pending", "verified"] } }, select: { username: true } }))
+    .filter((r) => sameUsername(r.username, username)).length;
+  if (open >= MAX_OPEN_REQUESTS_PER_HANDLE) throw new TooManyRequestsError();
   const code = newCode();
   await db.removalRequest.create({
     data: {

@@ -4,6 +4,7 @@ import { getAccountId } from "../../lib/account";
 import { getExtractor } from "../../lib/keywords";
 import { applyFilters, parseFilters } from "../../lib/filters";
 import { invitedIds, inviteStats, shortlistedIds } from "../../lib/engagement";
+import { markViewed } from "../../lib/removalOps";
 import { Button, Container, Input, Select, Textarea, Badge } from "../../components/ui";
 import { CreatorCard, type CardResult } from "../../components/creator-card";
 import type { CardDetails } from "../../lib/masking";
@@ -45,6 +46,7 @@ export default async function Find({ searchParams }: { searchParams: Promise<Par
     all.map((r) => ({ ...r, band: r.details.band, audienceCountry: r.details.audienceCountry, priceHigh: r.priceHigh })),
     filters,
   );
+  await markViewed(db, shown.map((r) => r.creatorId));
   const countries = [...new Set(all.map((r) => r.details.audienceCountry).filter(Boolean))] as string[];
   const [shortlisted, invited, stats] = accountId
     ? await Promise.all([shortlistedIds(db, accountId), invitedIds(db, accountId), inviteStats(db, accountId)])

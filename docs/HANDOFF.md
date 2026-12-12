@@ -10,7 +10,8 @@ Creator marketplace ("CollabDesk", placeholder name). Founders get ranked, price
 - #9 removal requests merged (opencode built it; I rewired its tests and wired tombstone filtering into runs). A /remove page and the code-delivery routes (bio check, email send) are not built.
 - Also done: #3 CPM seeds, #7 masked cards/filters/shortlist, #8 waitlist + invites, landing page and Geist-style UI (`src/components/ui`, tokens in `globals.css`).
 - Done: #10 eval harness (synthetic labels only). Open: #11 MonidProvider (BLOCKED: maintainer must read Monid's terms; no Monid API docs or key available, do not guess the API).
-- Not built: `/remove` verification (bio fetch, email send) is manual; the 90-day purge has no scheduler; no real auth (anonymous cookie); jobs run in-process; landing and cards were never viewed in a browser.
+- Removal flow (#12, mostly done): email code delivery behind `EmailSender` (Resend when RESEND_API_KEY+EMAIL_FROM set, otherwise nothing is sent), rate limit, 14-day expiry, view tracking, daily cron `/api/cron/maintenance` (CRON_SECRET) and basic-auth admin `/admin/removals` (ADMIN_PASSWORD). Still manual: checking an Instagram bio for the code (needs a provider, blocked with #11). Set the env vars in `.env.example` before deploying.
+- Not built: real auth (anonymous cookie only); jobs run in-process. UI was checked in a browser (landing, /find, shortlist, invites, waitlist); /shortlist, /remove and /admin pages were not.
 - Runs use FixtureProvider only. Run jobs execute in-process (not a durable queue yet).
 
 ## Gotchas
