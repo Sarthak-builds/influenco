@@ -8,18 +8,20 @@ datasource db {
 
 // Lists are stored as JSON strings for SQLite dev; move to arrays on Postgres.
 model Creator {
-  id          String   @id @default(cuid())
-  igUsername  String   @unique
-  status      String   @default("unclaimed") // unclaimed | claimed | verified
-  niches      String   @default("[]")
-  countryCode String?
-  language    String?
-  bio         String?
-  publicEmail String?
-  removedAt   DateTime?
-  snapshots   CreatorMetricsSnapshot[]
-  posts       CreatorPost[]
-  results     SearchResult[]
+  id           String    @id @default(cuid())
+  igUsername   String    @unique
+  status       String    @default("unclaimed") // unclaimed | claimed | verified
+  niches       String    @default("[]")
+  countryCode  String?
+  language     String?
+  bio          String?
+  publicEmail  String?
+  removedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  lastViewedAt DateTime?
+  snapshots    CreatorMetricsSnapshot[]
+  posts        CreatorPost[]
+  results      SearchResult[]
 }
 
 model CreatorMetricsSnapshot {
@@ -72,4 +74,21 @@ model SearchResult {
   priceLow    Int?
   priceHigh   Int?
   details     String    @default("{}") // JSON: band, engagement, flags, followers
+}
+
+// Anyone can ask for a Creator to be removed; see ADR 0012.
+model RemovalRequest {
+  id                 String    @id @default(cuid())
+  username           String
+  verificationMethod String // bio_code | business_email
+  code               String
+  status             String    @default("pending") // pending | verified | completed | rejected
+  createdAt          DateTime  @default(now())
+  verifiedAt         DateTime?
+}
+
+// A removed Creator leaves only this hash so it cannot be re-scraped (ADR 0012).
+model Tombstone {
+  usernameHash String   @id
+  createdAt    DateTime @default(now())
 }
