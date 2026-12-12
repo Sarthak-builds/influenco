@@ -22,6 +22,8 @@ model Creator {
   snapshots    CreatorMetricsSnapshot[]
   posts        CreatorPost[]
   results      SearchResult[]
+  invites      InviteRequest[]
+  shortlisted  ShortlistItem[]
 }
 
 model CreatorMetricsSnapshot {
@@ -91,4 +93,44 @@ model RemovalRequest {
 model Tombstone {
   usernameHash String   @id
   createdAt    DateTime @default(now())
+}
+
+// One shortlist per account for now.
+model Shortlist {
+  id        String          @id @default(cuid())
+  accountId String          @unique
+  createdAt DateTime        @default(now())
+  items     ShortlistItem[]
+}
+
+model ShortlistItem {
+  id          String    @id @default(cuid())
+  shortlistId String
+  shortlist   Shortlist @relation(fields: [shortlistId], references: [id], onDelete: Cascade)
+  creatorId   String
+  creator     Creator   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  note        String    @default("")
+  createdAt   DateTime  @default(now())
+
+  @@unique([shortlistId, creatorId])
+}
+
+// A Brand asking for a Creator to be invited. Reachable only if the Creator has a public business email.
+model InviteRequest {
+  id        String   @id @default(cuid())
+  accountId String
+  creatorId String
+  creator   Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([accountId, creatorId])
+}
+
+// Creators who joined the public waitlist themselves.
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  handle    String?
+  country   String?
+  createdAt DateTime @default(now())
 }

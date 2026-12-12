@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const { kind, runId } = await startRun(db, accountId, { tags, perCreatorBudgetCents });
     if (kind === "started") void executeRun(db, new FixtureProvider(), runId, FREE_COSTS);
     const res = isForm
-      ? NextResponse.redirect(new URL(`/?run=${runId}`, req.url), 303)
+      ? NextResponse.redirect(new URL(`/find?run=${runId}`, req.url), 303)
       : NextResponse.json({ id: runId, cached: kind === "cached" }, { status: 202 });
     if (isNew) res.cookies.set("acct", accountId, { httpOnly: true, sameSite: "lax", maxAge: 31_536_000 });
     return res;

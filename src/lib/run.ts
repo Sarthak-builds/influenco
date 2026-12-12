@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import type { DiscoveryProvider, RawPost, RawProfile } from "./providers/types";
 import { fit } from "./scoring";
+import { buildCardDetails } from "./masking";
 import { filterTombstoned } from "./removal";
 
 export const RUNS_PER_DAY = 3;
@@ -96,18 +97,13 @@ async function save(db: PrismaClient, runId: string, scored: Scored[]) {
         reasons: JSON.stringify(s.fit.reasons),
         priceLow: s.fit.price.low,
         priceHigh: s.fit.price.high,
-        details: JSON.stringify({
-          band: s.fit.band,
-          engagement: s.fit.engagement,
-          flags: s.fit.flags,
-          followers: s.profile.followers,
-        }),
+        details: JSON.stringify(buildCardDetails(s.profile, s.posts, s.fit)),
       },
     });
   }
 }
 
-type Scored = { profile: RawProfile; fit: ReturnType<typeof fit> };
+type Scored = { profile: RawProfile; posts: RawPost[]; fit: ReturnType<typeof fit> };
 
 /** Runs the pipeline, writing progress and the ranked-so-far results after every batch. */
 export async function executeRun(
@@ -148,7 +144,7 @@ export async function executeRun(
       );
       for (const [profile, posts] of withPosts) {
         postsFetched += posts.length;
-        scored.push({ profile, fit: fit({ profile, posts, keywords, perCreatorBudgetCents: budget }) });
+        scored.push({ profile, posts, fit: fit({ profile, posts, keywords, perCreatorBudgetCents: budget }) });
       }
       scored.sort((a, b) => b.fit.score - a.fit.score);
       await save(db, runId, scored);

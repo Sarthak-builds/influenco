@@ -102,6 +102,8 @@ export interface FitResult {
   engagement: number;
   band: Band;
   flags: string[];
+  postsPerWeek: number;
+  engagementVsBand: number; // 1.0 = band average
 }
 
 export function fit(input: FitInput): FitResult {
@@ -138,5 +140,7 @@ export function fit(input: FitInput): FitResult {
     engagement,
     band,
     flags: auth.flags,
+    postsPerWeek: perWeek,
+    engagementVsBand: ratio,
   };
 }
