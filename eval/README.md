@@ -41,3 +41,12 @@ creators that land in the top 20. It is a recall measure, not precision.
 The harness (`src/lib/evalReport.ts`) is provider- and label-source agnostic.
 Before launch, replace these fixture usernames and labels with hand-labeled
 real creators and update `queries.json` to the real product descriptions.
+
+## Why the harness ranks a pooled candidate set
+
+`PooledFixtureProvider` ignores the hashtag filter so wrong-niche creators compete with good ones. Without it the
+fixture search only returned the right niche and every run scored 1.00 regardless of the scoring code. Tests assert the
+pool contains wrong-niche creators and that deliberately wrong keywords drop the hit rate.
+
+A perfect 1.00 here still says little: fixture captions are generated from small per-niche word lists, so niche
+matching is easy. Real labeled creators are required for a real number (ADR 0010).

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { type Label, runFixtureEval, topKHitRate } from "./evalReport";
+import queriesJson from "../../eval/queries.json";
+import labelsJson from "../../eval/labels.json";
+import {
+  type EvalQuery,
+  type Label,
+  type LabeledCreator,
+  labelsForQuery,
+  rankUsernamesForQuery,
+  runFixtureEval,
+  topKHitRate,
+} from "./evalReport";
 
 const labels = (...entries: [string, Label][]): Map<string, Label> => new Map(entries);
 
@@ -49,5 +59,21 @@ describe("fixture eval", () => {
     expect(report.queries).toHaveLength(3);
     for (const result of report.queries) expect(result.hitRate).toBeGreaterThanOrEqual(0.7);
     expect(report.overall.hitRate).toBeGreaterThanOrEqual(0.7);
+  });
+});
+
+describe("eval harness is not vacuous", () => {
+  it("ranks wrong-niche creators too, so they compete with the good ones", async () => {
+    const q = (queriesJson as unknown as EvalQuery[])[0];
+    const ranked = await rankUsernamesForQuery(q);
+    expect(ranked.some((u) => !u.startsWith(q.goodNiche))).toBe(true);
+  });
+
+  it("fails when the query keywords point at the wrong niche", async () => {
+    const [saas, fitness] = queriesJson as EvalQuery[];
+    // Rank with fitness keywords but judge against saas labels: must score poorly.
+    const ranked = await rankUsernamesForQuery({ ...saas, keywords: fitness.keywords, tags: fitness.tags });
+    const labels = labelsForQuery(labelsJson as unknown as LabeledCreator[], saas);
+    expect(topKHitRate(ranked, labels, 10).hitRate).toBeLessThan(0.5);
   });
 });

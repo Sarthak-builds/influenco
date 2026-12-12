@@ -2,6 +2,21 @@ import labelsJson from "../../eval/labels.json";
 import queriesJson from "../../eval/queries.json";
 import { discover } from "./discovery";
 import { FixtureProvider } from "./providers/fixture";
+import type { RawPost } from "./providers/types";
+
+/**
+ * Candidate pool that ignores the hashtag filter and returns every fixture creator, so wrong-niche
+ * creators compete in the ranking. Without this the harness only ever ranks the right niche and
+ * always scores 1.00 (it measures nothing).
+ */
+export class PooledFixtureProvider extends FixtureProvider {
+  async searchByHashtag(_tags: string[], limit: number): Promise<RawPost[]> {
+    const posts: RawPost[] = [];
+    for (const niche of ["saas", "fitness", "consumer"])
+      for (let k = 1; k <= 14; k++) posts.push(...(await this.getPosts(`${niche}_creator_${k}`, 12)));
+    return posts.slice(0, limit);
+  }
+}
 
 export type Label = "good" | "bad";
 
@@ -65,7 +80,7 @@ export function labelsForQuery(labels: LabeledCreator[], query: EvalQuery): Map<
 
 /** Rank the fixture creators for a query and return only the usernames, best first. */
 export async function rankUsernamesForQuery(query: EvalQuery, k?: number): Promise<string[]> {
-  const ranked = await discover(new FixtureProvider(), query.tags, { keywords: query.keywords });
+  const ranked = await discover(new PooledFixtureProvider(), query.tags, { keywords: query.keywords, postCap: 1000 });
   const usernames = ranked.map((creator) => creator.profile.username);
   return k === undefined ? usernames : usernames.slice(0, k);
 }

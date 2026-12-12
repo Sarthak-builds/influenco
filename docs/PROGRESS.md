@@ -22,7 +22,7 @@ Pre-code. Repo is empty apart from docs and installed skills. Spec v0.1 captured
 - [x] #9 removal requests merged (delegated to opencode, reviewed, wired into runs)
 - [x] #7 masked card, filters, shortlist; #8 waitlist and invite requests; landing page and Geist UI done
 - [x] #3 CPM seeds (US/IN nano/micro, niche-agnostic, see docs/research/cpm-seeds.md)
-- [ ] #10 eval set delegated to opencode (branch issue-10-eval)
+- [x] #10 eval harness merged (synthetic labels; pooled candidates so it can fail). Real labeled set still needed before launch
 - [ ] #11 MonidProvider BLOCKED: maintainer must read Monid ToS and provide API access/docs
 - [ ] Commit and push, then close #2
 - [ ] Phase 0 research: Stripe country support, backup payout partner, ASCI/ASAS/Media Council primary sources
