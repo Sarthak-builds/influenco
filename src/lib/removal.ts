@@ -18,7 +18,11 @@ function newCode(): string {
   return randomBytes(4).toString("hex");
 }
 
-/** Open a removal request by handle and return the code the owner must prove. */
+/**
+ * Open a removal request by handle and return the code the owner must prove.
+ * For `business_email` the caller must send the code to the profile's public business
+ * email only, and never show it to the requester; otherwise anyone could verify.
+ */
 export async function startRemoval(
   db: PrismaClient,
   username: string,

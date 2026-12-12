@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import type { DiscoveryProvider, RawPost, RawProfile } from "./providers/types";
 import { fit } from "./scoring";
+import { filterTombstoned } from "./removal";
 
 export const RUNS_PER_DAY = 3;
 export const CACHE_DAYS = 7;
@@ -125,7 +126,9 @@ export async function executeRun(
     const found = await provider.searchByHashtag(params.tags, 300);
     const counts = new Map<string, number>();
     for (const p of found) counts.set(p.username, (counts.get(p.username) ?? 0) + 1);
-    const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([u]) => u);
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([u]) => u);
+    // Removed creators are never ingested again (ADR 0012).
+    const top = (await filterTombstoned(db, ranked)).slice(0, 60);
 
     await setStage("hydrating profiles", 20);
     const profiles = await provider.getProfiles(top);

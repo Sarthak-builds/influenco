@@ -1,7 +1,3 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Prisma, PrismaClient } from "@prisma/client";
 import {
@@ -15,7 +11,6 @@ import {
 } from "./removal";
 
 let db: PrismaClient;
-let tempDir: string;
 
 type CreatorSeed = Partial<Omit<Prisma.CreatorUncheckedCreateInput, "igUsername">>;
 
@@ -24,27 +19,12 @@ async function seedCreator(username: string, data: CreatorSeed = {}) {
 }
 
 beforeAll(() => {
-  tempDir = mkdtempSync(path.join(tmpdir(), "collabdesk-removal-"));
-  const dbPath = path.join(tempDir, "test.db").replace(/\\/g, "/");
-  const databaseUrl = `file:${dbPath}`;
-  process.env.DATABASE_URL = databaseUrl;
-
-  execFileSync(
-    process.platform === "win32" ? "npx.cmd" : "npx",
-    ["prisma", "db", "push", "--skip-generate", "--force-reset"],
-    {
-      env: { ...process.env, DATABASE_URL: databaseUrl },
-      stdio: "pipe",
-      shell: process.platform === "win32",
-    },
-  );
-
-  db = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
+  // DATABASE_URL points at the scratch database created by vitest.global-setup.ts
+  db = new PrismaClient();
 });
 
 afterAll(async () => {
   await db.$disconnect();
-  rmSync(tempDir, { recursive: true, force: true });
 });
 
 beforeEach(async () => {

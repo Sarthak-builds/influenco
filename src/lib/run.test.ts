@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { FixtureProvider } from "./providers/fixture";
+import { completeRemoval, startRemoval, verifyRemoval } from "./removal";
 import { cacheKey, executeRun, MONID_COSTS, RunCapError, RUNS_PER_DAY, startRun } from "./run";
 
 const db = new PrismaClient();
 const params = { tags: ["fitness", "yoga"], keywords: ["yoga"] };
 
 beforeEach(async () => {
+  await db.removalRequest.deleteMany();
+  await db.tombstone.deleteMany();
   await db.searchResult.deleteMany();
   await db.searchRun.deleteMany();
   await db.creatorPost.deleteMany();
@@ -37,6 +40,20 @@ describe("executeRun on fixtures", () => {
     const { runId } = await startRun(db, "a1", params);
     await executeRun(db, new FixtureProvider(), runId);
     expect((await db.searchRun.findUniqueOrThrow({ where: { id: runId } })).costCents).toBe(0);
+  });
+
+  it("skips tombstoned creators", async () => {
+    const code = await startRemoval(db, "fitness_creator_1", "bio_code");
+    const req = await db.removalRequest.findFirstOrThrow();
+    await verifyRemoval(db, req.id, `bio ${code}`);
+    await completeRemoval(db, req.id);
+    const { runId } = await startRun(db, "a1", params);
+    await executeRun(db, new FixtureProvider(), runId);
+    const names = (await db.searchResult.findMany({ where: { searchRunId: runId }, include: { creator: true } })).map(
+      (r) => r.creator.igUsername,
+    );
+    expect(names.length).toBeGreaterThan(5);
+    expect(names).not.toContain("fitness_creator_1");
   });
 
   it("marks the run failed with the error when the provider throws", async () => {
