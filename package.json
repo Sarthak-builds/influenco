@@ -5,6 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "test": "vitest run",
+    "eval": "tsx scripts/eval.ts",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts"
