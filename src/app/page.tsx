@@ -1,19 +1,22 @@
-import { FixtureProvider } from "../lib/providers/fixture";
-import { discover } from "../lib/discovery";
 import { getExtractor } from "../lib/keywords";
+import { db } from "../lib/db";
+
+export const dynamic = "force-dynamic";
 
 const usd = (cents: number) => `$${Math.round(cents / 100).toLocaleString()}`;
-const split = (s?: string) => (s ?? "").split(/[,\s]+/).map((t) => t.replace(/^#/, "").trim()).filter(Boolean);
 
-type Params = { product?: string; tags?: string };
+type Params = { product?: string; run?: string };
 
 export default async function Home({ searchParams }: { searchParams: Promise<Params> }) {
-  const { product, tags } = await searchParams;
+  const { product, run: runId } = await searchParams;
 
-  // Step 1: describe the product. Step 2: confirm or edit keywords. Step 3: results.
+  const run = runId
+    ? await db.searchRun.findUnique({ where: { id: runId }, include: { results: { orderBy: { fitScore: "desc" } } } })
+    : null;
+
   let suggested: string[] = [];
   let error: string | null = null;
-  if (product && !tags) {
+  if (product && !run) {
     try {
       const ex = await getExtractor().extract(product);
       suggested = [...new Set([...ex.hashtags, ...ex.keywords])];
@@ -21,15 +24,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
       error = e instanceof Error ? e.message : "Could not extract keywords";
     }
   }
-  const tagList = split(tags);
-  const results = tagList.length ? await discover(new FixtureProvider(), tagList) : [];
+  const running = run && (run.status === "queued" || run.status === "running");
 
   return (
     <main>
+      {running && <meta httpEquiv="refresh" content="2" />}
       <h1 className="text-2xl font-semibold">CollabDesk</h1>
       <p className="mt-1 text-sm text-gray-600">Fixture data. Prices are estimates, not quotes.</p>
 
-      {!tags && !suggested.length && (
+      {!run && !suggested.length && (
         <form className="mt-4 space-y-2" action="/">
           <label className="block text-sm font-medium">Describe your product</label>
           <textarea name="product" defaultValue={product} rows={4} required
@@ -40,7 +43,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
       )}
 
       {suggested.length > 0 && (
-        <form className="mt-4 space-y-2" action="/">
+        <form className="mt-4 space-y-2" action="/api/searches" method="post">
           <label className="block text-sm font-medium">Confirm or edit these keywords</label>
           <textarea name="tags" defaultValue={suggested.join(", ")} rows={3}
             className="w-full rounded border px-3 py-2" />
@@ -48,29 +51,38 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
         </form>
       )}
 
-      {tagList.length > 0 && (
-        <>
-          <p className="mt-4 text-sm">
-            {results.length} creators found for: {tagList.join(", ")} · <a className="underline" href="/">start over</a>
+      {run && (
+        <section className="mt-4">
+          <p className="text-sm">
+            {run.status === "failed" ? (
+              <span className="text-red-700">Run failed: {run.error}</span>
+            ) : running ? (
+              <>Working: {run.stage} ({run.progress}%) · {run.results.length} creators so far</>
+            ) : (
+              <>{run.results.length} creators found</>
+            )}{" "}
+            · <a className="underline" href="/">start over</a>
           </p>
           <ul className="mt-2 space-y-2">
-            {results.map(({ profile, fit }) => (
-              <li key={profile.username} className="rounded border p-3 text-sm">
-                <div className="flex justify-between">
-                  <b>{profile.username}</b>
-                  <span>Fit {fit.score} · Estimated {usd(fit.price.low)}–{usd(fit.price.high)}</span>
-                </div>
-                <div className="text-gray-600">
-                  {fit.band} · {profile.followers.toLocaleString()} followers · engagement {(fit.engagement * 100).toFixed(1)}%
-                </div>
-                {fit.reasons.length > 0 && <div className="mt-1">{fit.reasons.join(" · ")}</div>}
-                {fit.flags.length > 0 && (
-                  <div className="mt-1 text-amber-700">Unusual pattern: {fit.flags.join("; ")}</div>
-                )}
-              </li>
-            ))}
+            {run.results.map((r, i) => {
+              const d = JSON.parse(r.details) as { band: string; engagement: number; flags: string[]; followers: number };
+              const reasons = JSON.parse(r.reasons) as string[];
+              return (
+                <li key={r.id} className="rounded border p-3 text-sm">
+                  <div className="flex justify-between">
+                    <b>Creator {i + 1}</b>
+                    <span>Fit {r.fitScore} · Estimated {usd(r.priceLow ?? 0)}–{usd(r.priceHigh ?? 0)}</span>
+                  </div>
+                  <div className="text-gray-600">
+                    {d.band} · {d.followers.toLocaleString()} followers · engagement {(d.engagement * 100).toFixed(1)}%
+                  </div>
+                  {reasons.length > 0 && <div className="mt-1">{reasons.join(" · ")}</div>}
+                  {d.flags.length > 0 && <div className="mt-1 text-amber-700">Unusual pattern: {d.flags.join("; ")}</div>}
+                </li>
+              );
+            })}
           </ul>
-        </>
+        </section>
       )}
     </main>
   );

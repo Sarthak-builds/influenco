@@ -49,8 +49,13 @@ model CreatorPost {
 
 model SearchRun {
   id        String   @id @default(cuid())
+  accountId String   @default("dev")
+  cacheKey  String   @default("")
   params    String
-  status    String   @default("done") // queued | running | done | failed
+  status    String   @default("queued") // queued | running | done | failed
+  stage     String   @default("queued")
+  progress  Int      @default(0) // 0-100
+  error     String?
   costCents Int      @default(0)
   createdAt DateTime @default(now())
   results   SearchResult[]
@@ -66,4 +71,5 @@ model SearchResult {
   reasons     String    @default("[]")
   priceLow    Int?
   priceHigh   Int?
+  details     String    @default("{}") // JSON: band, engagement, flags, followers
 }

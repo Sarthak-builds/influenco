@@ -17,6 +17,9 @@ Pre-code. Repo is empty apart from docs and installed skills. Spec v0.1 captured
 - [x] Ran setup-matt-pocock-skills (GitHub tracker, CLAUDE.md, docs/agents/)
 - [x] Spec published as issue #1; Phase 0-1 tickets are issues #2-#11 with native blocking edges
 - [x] #2 walking skeleton built locally (uncommitted): Next 15, Prisma+SQLite, FixtureProvider, discover(), 4 tests, build passes
+- [x] #4 scoring, #5 keyword extraction done and pushed
+- [x] #6 async run, cache, cost, run cap done
+- [ ] #9 removal requests delegated to opencode (branch issue-9-removal)
 - [ ] #3 CPM seed table (needs niches confirmed; delegate to opencode when healthy)
 - [ ] Commit and push, then close #2
 - [ ] Phase 0 research: Stripe country support, backup payout partner, ASCI/ASAS/Media Council primary sources
