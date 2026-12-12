@@ -1,0 +1,20 @@
+[
+  {
+    "id": "saas-app",
+    "tags": ["saas", "productivity", "startup", "notion"],
+    "keywords": ["saas", "productivity", "app", "tool", "startup"],
+    "goodNiche": "saas"
+  },
+  {
+    "id": "fitness-app",
+    "tags": ["fitness", "wellness", "yoga", "running"],
+    "keywords": ["fitness", "workout", "wellness", "health", "running"],
+    "goodNiche": "fitness"
+  },
+  {
+    "id": "consumer-app",
+    "tags": ["apps", "lifestyle", "techreview", "gadgets"],
+    "keywords": ["app", "review", "gadget", "lifestyle", "download"],
+    "goodNiche": "consumer"
+  }
+]
