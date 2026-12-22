@@ -23,10 +23,10 @@ Pre-code. Repo is empty apart from docs and installed skills. Spec v0.1 captured
 - [x] #7 masked card, filters, shortlist; #8 waitlist and invite requests; landing page and Geist UI done
 - [x] #3 CPM seeds (US/IN nano/micro, niche-agnostic, see docs/research/cpm-seeds.md)
 - [x] #10 eval harness merged (synthetic labels; pooled candidates so it can fail). Real labeled set still needed before launch
-- [ ] #11 MonidProvider BLOCKED: maintainer must read Monid ToS and provide API access/docs
+- [ ] #11 MonidProvider: built and contract-tested, off unless DISCOVERY_PROVIDER=monid; one full live search through the app still to run (docs/research/monid.md)
 - [ ] Commit and push, then close #2
 - [ ] Phase 0 research: Stripe country support, backup payout partner, ASCI/ASAS/Media Council primary sources
-- [ ] Check Monid ToS for commercial use (SPEC §13 Q5)
+- [ ] Monid ToS: Monid's own terms checked (commercial use allowed); TikHub and Apify provider terms unread
 
 ## Decisions log
 Grill round 1 settled (see `docs/adr/0001`–`0006`): scraping is a bootstrap, brand-heavy fee and no subscription in MVP, masking defaults, same-region deals only with an India-US manual pilot, discovery tool first, one revision round. `GLOSSARY.md` started.

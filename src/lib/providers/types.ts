@@ -11,6 +11,7 @@ export interface RawPost {
 
 export interface RawProfile {
   username: string;
+  fullName?: string;
   bio: string;
   followers: number;
   following: number;
@@ -25,4 +26,6 @@ export interface DiscoveryProvider {
   searchByKeyword(q: string, limit: number): Promise<RawProfile[]>;
   getProfiles(usernames: string[]): Promise<RawProfile[]>;
   getPosts(username: string, n: number): Promise<RawPost[]>;
+  /** What this instance has spent, in US cents. Absent for free providers. */
+  spentCents?(): number;
 }

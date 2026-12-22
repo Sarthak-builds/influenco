@@ -35,7 +35,7 @@ export function CreatorCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm text-muted">#{rank}</span>
             <Badge>{d.band}</Badge>
-            {d.audienceCountry && <Badge>{d.audienceCountry} audience (est.)</Badge>}
+            <Badge>{d.audienceCountry ? `${d.audienceCountry} audience (est.)` : "Country unknown: US rates"}</Badge>
             {d.flags.length > 0 && <Badge tone="warn">Unusual pattern</Badge>}
           </div>
           {r.reasons.length > 0 && <p className="mt-2 text-sm">{r.reasons.join(" · ")}</p>}

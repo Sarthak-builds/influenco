@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "../../../lib/db";
-import { FixtureProvider } from "../../../lib/providers/fixture";
-import { executeRun, FREE_COSTS, RunCapError, startRun } from "../../../lib/run";
+import { makeProvider, providerName } from "../../../lib/providers";
+import { executeRun, RunCapError, startRun } from "../../../lib/run";
 
 const split = (s: string) => s.split(/[,\s]+/).map((t) => t.replace(/^#/, "").trim()).filter(Boolean);
 
@@ -26,8 +26,8 @@ export async function POST(req: Request) {
   accountId ??= crypto.randomUUID();
 
   try {
-    const { kind, runId } = await startRun(db, accountId, { tags, perCreatorBudgetCents });
-    if (kind === "started") void executeRun(db, new FixtureProvider(), runId, FREE_COSTS);
+    const { kind, runId } = await startRun(db, accountId, { tags, perCreatorBudgetCents, source: providerName() });
+    if (kind === "started") void executeRun(db, makeProvider(), runId);
     const res = isForm
       ? NextResponse.redirect(new URL(`/find?run=${runId}`, req.url), 303)
       : NextResponse.json({ id: runId, cached: kind === "cached" }, { status: 202 });

@@ -1,0 +1,58 @@
+[
+  {
+    "username": "sam.rivera",
+    "fullName": "Sam Rivera",
+    "biography": "Teacher. sam.rivera",
+    "followersCount": 12000,
+    "followsCount": 300,
+    "postsCount": 240,
+    "private": false,
+    "latestPosts": [
+      {
+        "id": "a",
+        "type": "Image",
+        "caption": "Yoga with Sam Rivera. Book at https://samrivera.yoga or @sam.rivera",
+        "hashtags": [
+          "yoga",
+          "SamRiveraYoga",
+          "mobility"
+        ],
+        "likesCount": 300,
+        "commentsCount": 6,
+        "timestamp": "2026-12-10T08:00:00.000Z"
+      },
+      {
+        "id": "b",
+        "type": "Sidecar",
+        "caption": "Hip mobility routine, DM samrivera",
+        "hashtags": [
+          "yoga",
+          "SamRiveraYoga",
+          "mobility"
+        ],
+        "likesCount": 250,
+        "commentsCount": 6,
+        "timestamp": "2026-12-03T08:00:00.000Z"
+      },
+      {
+        "id": "c",
+        "type": "Video",
+        "caption": "likes hidden",
+        "hashtags": [
+          "yoga",
+          "SamRiveraYoga",
+          "mobility"
+        ],
+        "likesCount": -1,
+        "commentsCount": 6,
+        "timestamp": "2026-12-01T08:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "username": "hidden.one",
+    "fullName": "",
+    "followersCount": 10,
+    "private": true
+  }
+]
