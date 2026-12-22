@@ -2,7 +2,7 @@
 
 Founders describe their product and get a ranked list of Instagram creators, with a fit score, the reasons behind it, and an estimated price for a paid post.
 
-> **Status: working prototype on sample data.** Search, scoring, filters, shortlists and removal requests are built. Creators come from a built-in fixture, not from live Instagram data. Payments, escrow, creator accounts and messaging are planned, not built.
+> **Status: working prototype.** Search, scoring, filters, shortlists and removal requests are built. It runs on built-in sample creators by default. A live Instagram data provider is built and tested against sample responses, but a full live search through the app has not been run yet. Payments, escrow, creator accounts and messaging are planned, not built.
 
 "CollabDesk" is a working name. The repository is called `influenco`.
 
@@ -55,6 +55,8 @@ npm run dev               # http://localhost:3000
 
 `ANTHROPIC_API_KEY` is optional. Without it, keyword extraction uses a simple local stub.
 
+**Live data (optional):** set `DISCOVERY_PROVIDER=monid` and `MONID_API_KEY`. Every new search then costs money; `MONID_MAX_CENTS_PER_RUN` limits the spend per run ([notes](docs/research/monid.md)).
+
 | Task | Command |
 |---|---|
 | Tests | `npm test` |
@@ -67,7 +69,7 @@ npm run dev               # http://localhost:3000
 
 ## Not done yet
 
-- A live data provider (blocked on vendor access and terms)
+- A full live search through the app, and a check of the underlying data providers' terms
 - A real labelled evaluation set
 - Creator sign-in, briefs, payments and escrow
 
