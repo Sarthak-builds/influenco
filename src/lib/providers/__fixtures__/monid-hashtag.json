@@ -1,0 +1,70 @@
+{
+  "status": true,
+  "data": {
+    "hashtag": {
+      "name": "yoga",
+      "edge_hashtag_to_media": {
+        "page_info": {
+          "has_next_page": true,
+          "end_cursor": "next"
+        },
+        "edges": [
+          {
+            "node": {
+              "__typename": "GraphVideo",
+              "id": "p1",
+              "taken_at_timestamp": 1800000000,
+              "edge_media_to_caption": {
+                "edges": [
+                  {
+                    "node": {
+                      "text": "Slow flow this morning #Yoga #samrivera"
+                    }
+                  }
+                ]
+              },
+              "edge_media_to_comment": {
+                "count": 4
+              },
+              "edge_liked_by": {
+                "count": 120
+              },
+              "owner": {
+                "id": "1",
+                "username": "sam.rivera",
+                "is_private": false
+              }
+            }
+          },
+          {
+            "node": {
+              "__typename": "GraphVideo",
+              "id": "p2",
+              "taken_at_timestamp": 1800000000,
+              "edge_media_to_caption": {
+                "edges": [
+                  {
+                    "node": {
+                      "text": "Slow flow this morning #Yoga #samrivera"
+                    }
+                  }
+                ]
+              },
+              "edge_media_to_comment": {
+                "count": 4
+              },
+              "edge_liked_by": {
+                "count": 120
+              },
+              "owner": {
+                "id": "1",
+                "username": "hidden.one",
+                "is_private": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

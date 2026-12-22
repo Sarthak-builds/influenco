@@ -14,15 +14,8 @@ export interface RunParams {
   keywords?: string[];
   perCreatorBudgetCents?: number;
   filters?: Record<string, string | number>;
+  source?: string; // data provider, so live and fixture results never share a cache
 }
-
-export interface Costs {
-  profileCents: number; // per profile fetched
-  postCents: number; // per post fetched
-}
-/** Published Monid rates: ~$0.0016 per profile, ~$0.001 per post. Fixtures are free. */
-export const MONID_COSTS: Costs = { profileCents: 0.16, postCents: 0.1 };
-export const FREE_COSTS: Costs = { profileCents: 0, postCents: 0 };
 
 export class RunCapError extends Error {
   constructor() {
@@ -34,6 +27,7 @@ const norm = (xs: string[] = []) => [...new Set(xs.map((x) => x.replace(/^#/, ""
 
 export function cacheKey(p: RunParams): string {
   const body = JSON.stringify({
+    s: p.source ?? "fixture",
     t: norm(p.tags),
     k: norm(p.keywords ?? p.tags),
     b: p.perCreatorBudgetCents ?? null,
@@ -75,7 +69,7 @@ export async function startRun(
   return { kind: "started", runId: run.id };
 }
 
-async function save(db: PrismaClient, runId: string, scored: Scored[]) {
+async function save(db: PrismaClient, runId: string, scored: Scored[], keep: string[]) {
   await db.searchResult.deleteMany({ where: { searchRunId: runId } });
   for (const s of scored) {
     const creator = await db.creator.upsert({
@@ -97,7 +91,7 @@ async function save(db: PrismaClient, runId: string, scored: Scored[]) {
         reasons: JSON.stringify(s.fit.reasons),
         priceLow: s.fit.price.low,
         priceHigh: s.fit.price.high,
-        details: JSON.stringify(buildCardDetails(s.profile, s.posts, s.fit)),
+        details: JSON.stringify(buildCardDetails(s.profile, s.posts, s.fit, keep)),
       },
     });
   }
@@ -110,12 +104,13 @@ export async function executeRun(
   db: PrismaClient,
   provider: DiscoveryProvider,
   runId: string,
-  costs: Costs = FREE_COSTS,
 ): Promise<void> {
   const run = await db.searchRun.findUniqueOrThrow({ where: { id: runId } });
   const params = JSON.parse(run.params) as RunParams;
   const setStage = (stage: string, progress: number, extra: object = {}) =>
     db.searchRun.update({ where: { id: runId }, data: { stage, progress, status: "running", ...extra } });
+
+  const costCents = () => Math.ceil(provider.spentCents?.() ?? 0);
 
   try {
     await setStage("collecting", 5);
@@ -128,8 +123,6 @@ export async function executeRun(
 
     await setStage("hydrating profiles", 20);
     const profiles = await provider.getProfiles(top);
-    let profilesFetched = profiles.length;
-    let postsFetched = 0;
     const order = top.filter((u) => profiles.some((p) => p.username === u)).slice(0, 40);
     const byName = new Map(profiles.map((p) => [p.username, p]));
 
@@ -143,15 +136,12 @@ export async function executeRun(
         batch.map(async (u) => [byName.get(u)!, await provider.getPosts(u, 12)] as [RawProfile, RawPost[]]),
       );
       for (const [profile, posts] of withPosts) {
-        postsFetched += posts.length;
         scored.push({ profile, posts, fit: fit({ profile, posts, keywords, perCreatorBudgetCents: budget }) });
       }
       scored.sort((a, b) => b.fit.score - a.fit.score);
-      await save(db, runId, scored);
+      await save(db, runId, scored, keywords);
       const pct = 20 + Math.round(((i + batch.length) / Math.max(order.length, 1)) * 75);
-      await setStage("scoring", pct, {
-        costCents: Math.ceil(profilesFetched * costs.profileCents + postsFetched * costs.postCents),
-      });
+      await setStage("scoring", pct, { costCents: costCents() });
     }
 
     await db.searchRun.update({
@@ -160,13 +150,13 @@ export async function executeRun(
         status: "done",
         stage: "done",
         progress: 100,
-        costCents: Math.ceil(profilesFetched * costs.profileCents + postsFetched * costs.postCents),
+        costCents: costCents(),
       },
     });
   } catch (e) {
     await db.searchRun.update({
       where: { id: runId },
-      data: { status: "failed", stage: "failed", error: e instanceof Error ? e.message : String(e) },
+      data: { status: "failed", stage: "failed", costCents: costCents(), error: e instanceof Error ? e.message : String(e) },
     });
   }
 }

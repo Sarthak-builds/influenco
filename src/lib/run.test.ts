@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { FixtureProvider } from "./providers/fixture";
 import { completeRemoval, startRemoval, verifyRemoval } from "./removal";
-import { cacheKey, executeRun, MONID_COSTS, RunCapError, RUNS_PER_DAY, startRun } from "./run";
+import { cacheKey, executeRun, RunCapError, RUNS_PER_DAY, startRun } from "./run";
 
 const db = new PrismaClient();
 const params = { tags: ["fitness", "yoga"], keywords: ["yoga"] };
@@ -26,7 +26,7 @@ describe("cacheKey", () => {
 describe("executeRun on fixtures", () => {
   it("completes with ranked results, progress 100 and recorded cost", async () => {
     const { runId } = await startRun(db, "a1", params);
-    await executeRun(db, new FixtureProvider(), runId, MONID_COSTS);
+    await executeRun(db, Object.assign(new FixtureProvider(), { spentCents: () => 5.4 }), runId);
     const run = await db.searchRun.findUniqueOrThrow({ where: { id: runId }, include: { results: true } });
     expect(run.status).toBe("done");
     expect(run.progress).toBe(100);
